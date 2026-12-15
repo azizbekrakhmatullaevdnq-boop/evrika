@@ -1,100 +1,111 @@
 # Evrika! — onlayn kurslar platformasi
 
-Web Programming fani uchun o'quv loyihasi. Skillbox kabi onlayn kurslar sotiladigan sayt.
+Web Programming fani uchun oʻquv loyihasi. Skillbox kabi onlayn kurslar sotiladigan sayt.
 **Frontend:** HTML, CSS, JavaScript (frameworksiz). **Backend:** Node.js + Express.
+
+Jonli versiya: https://evrika-vtyj.onrender.com
 
 ## Imkoniyatlar
 
-- Bosh sahifa: mashhur kurslar, kategoriyalar, "Qanday o'qiysiz", "Biz haqimizda", FAQ
-- Katalog: qidiruv, kategoriya va daraja bo'yicha filtr, saralash
-- Kurs sahifasi: tavsif, dastur (modullar va darslar), o'qituvchi, narx
-- Ro'yxatdan o'tish va kirish (parol hash qilinib saqlanadi)
-- Kursni sotib olish (demo to'lov: Karta / Payme / Click)
-- Shaxsiy kabinet: "Kurslarim" (progress bilan) va "Xaridlar tarixi"
-- Dars o'tish sahifasi: darslar ro'yxati, video pleyer, "Bajarildi" tugmasi, progress
-- Telefonga moslashgan (responsive) dizayn, 404 sahifa
+**Oʻquvchi uchun**
+- Katalog: qidiruv (`o'`, `oʻ`, `o‘` yozuvlarini bir xil tushunadi), kategoriya, daraja, saralash
+- Kurs sahifasi: kimlar uchun, nimalarni oʻrganasiz, oʻqish formati, dastur, FAQ, oʻqituvchi
+- Roʻyxatdan oʻtish (oferta roziligi bilan), kirish, chiqish
+- Xarid: promokod (`EVRIKA10`, `STUDENT20`) → buyurtma "toʻlov kutilmoqda" → demo toʻlov → "toʻlangan"
+- Kabinet: kurslarim (progress), xaridlar tarixi, profil sozlamalari (ism, parol)
+- Dars sahifasi: darslar roʻyxati, video pleyer (YouTube yoki mp4), modul uy vazifasi, progress
+- Kurs tugagach sertifikat (PDF qilib saqlash mumkin)
 
-## Kompyuterda ishga tushirish
+**Administrator uchun** (`/admin.html`)
+- Statistika: foydalanuvchilar, buyurtmalar, tushum
+- Kurs narxini oʻzgartirish, kursni yashirish/nashr qilish, yangi kurs qoʻshish
+- Buyurtmalar va foydalanuvchilar roʻyxati
 
-1. [Node.js](https://nodejs.org) o'rnating (18 yoki undan yangi versiya).
-2. Loyiha papkasida terminal oching va quyidagilarni yozing:
-   ```
-   npm install
-   npm start
-   ```
-3. Brauzerda oching: http://localhost:3000
+## Xavfsizlik
+
+- Parollar `scrypt` + salt bilan xeshlanadi, ochiq saqlanmaydi
+- Sessiya `httpOnly` + `SameSite=Lax` + `Secure` cookieʼda (JavaScript tokenni koʻrmaydi → XSSʼdan himoya)
+- Bazada token emas, uning SHA-256 xeshi saqlanadi; sessiya 30 kunda tugaydi
+- Login: 5 ta xato urinishdan keyin 15 daqiqa bloklanadi (brute force himoyasi)
+- Xavfsizlik sarlavhalari: CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy
+- Barcha kiritmalar serverda tekshiriladi, soʻrov hajmi 20 KB bilan cheklangan
+- Frontendda `escapeHtml()` (XSS), loginʼdan keyingi yoʻnaltirish faqat sayt ichida (open redirect himoyasi)
+- Video havolalari faqat kursni sotib olganlarga beriladi; admin API faqat admin roliga ochiq
+
+## Ishga tushirish
+
+```
+npm install
+npm start          # http://localhost:3000
+npm test           # API testlari (7 ta)
+```
+
+Muhit oʻzgaruvchilari (ixtiyoriy):
+
+| Oʻzgaruvchi | Vazifasi | Standart |
+|---|---|---|
+| `PORT` | Server porti | 3000 |
+| `ADMIN_EMAILS` | Admin boʻladigan email(lar), vergul bilan | `admin@evrika.uz` |
+| `DATA_DIR` | `db.json` saqlanadigan papka | `data/` |
+
+Admin boʻlish uchun `ADMIN_EMAILS` dagi email bilan roʻyxatdan oʻting.
 
 ## Papka tuzilmasi
 
 ```
 evrika/
-├── server.js            ← backend: Express server va barcha API
-├── package.json         ← loyiha ma'lumoti va kutubxonalar ro'yxati
-├── data/
-│   ├── courses.json     ← kurslar katalogi (shu yerda kurs qo'shiladi yoki o'zgartiriladi)
-│   └── db.json          ← foydalanuvchilar, sessiyalar, xaridlar (server o'zi yaratadi)
-└── public/              ← brauzerga beriladigan frontend
-    ├── index.html       ← bosh sahifa
-    ├── catalog.html     ← katalog
-    ├── course.html      ← kurs sahifasi (?id=1)
-    ├── auth.html        ← kirish / ro'yxatdan o'tish
-    ├── checkout.html    ← to'lov (?id=1)
-    ├── my-courses.html  ← shaxsiy kabinet
-    ├── learn.html       ← dars o'tish (?course=1&lesson=m1l1)
-    ├── 404.html
-    ├── css/style.css    ← barcha uslublar
-    ├── videos/          ← mp4 videolar uchun joy
-    └── js/
-        ├── common.js    ← umumiy kod: API, Auth, header/footer, kurs kartochkasi
-        └── home.js, catalog.js, course.js, auth.js, checkout.js, my-courses.js, learn.js
+├── server.js              ← serverni yigʻadi: middleware, routerlar, SEO, statik fayllar
+├── src/
+│   ├── store.js           ← maʼlumotlarni saqlash (xotira + atomik yozish db.json ga)
+│   ├── auth.js            ← parol, sessiya, cookie, rollar, urinishlar limiti
+│   ├── courses.js         ← kurslar uchun yordamchi funksiyalar
+│   └── routes/            ← API: courses, auth, orders, learn, admin
+├── data/courses.json      ← boshlangʻich kurslar (birinchi ishga tushishda bazaga nusxalanadi)
+├── tests/api.test.js      ← avtomatik testlar
+└── public/                ← frontend
+    ├── *.html             ← 12 ta sahifa (index, catalog, course, auth, checkout, my-courses,
+    │                        learn, certificate, admin, oferta, privacy, 404)
+    ├── css/style.css
+    └── js/                ← common.js (umumiy) + har sahifaning oʻz fayli
 ```
 
 ## API
 
-| Metod | Manzil | Vazifasi | Login kerakmi |
+| Metod | Manzil | Vazifasi | Kim uchun |
 |---|---|---|---|
-| GET | `/api/courses?q=&category=&level=&sort=` | Kurslar ro'yxati (filtr bilan) | Yo'q |
-| GET | `/api/courses/:id` | Bitta kurs (video havolalarisiz) | Yo'q |
-| POST | `/api/auth/register` | Ro'yxatdan o'tish | Yo'q |
-| POST | `/api/auth/login` | Kirish | Yo'q |
-| POST | `/api/auth/logout` | Chiqish | Ha |
-| GET | `/api/auth/me` | Joriy foydalanuvchi | Ha |
-| POST | `/api/purchases` | Kursni sotib olish | Ha |
-| GET | `/api/my-courses` | Mening kurslarim + progress | Ha |
-| GET | `/api/learn/:courseId` | Darslar va videolar (faqat sotib olganlarga) | Ha |
-| POST | `/api/learn/:courseId/lessons/:lessonId/toggle` | Darsni bajarildi deb belgilash | Ha |
+| GET | `/api/courses?q=&category=&level=&sort=` | Kurslar roʻyxati | Hamma |
+| GET | `/api/courses/:id` | Bitta kurs | Hamma |
+| GET | `/api/categories`, `/api/stats` | Kategoriyalar, raqamlar | Hamma |
+| POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | Kirish/chiqish | Hamma |
+| GET | `/api/auth/me` | Joriy foydalanuvchi | Login |
+| PATCH | `/api/profile` | Ismni oʻzgartirish | Login |
+| POST | `/api/profile/password` | Parolni oʻzgartirish | Login |
+| POST | `/api/promo/check` | Promokodni tekshirish | Login |
+| POST | `/api/orders` | Buyurtma yaratish (pending) | Login |
+| POST | `/api/orders/:id/pay` | Demo toʻlov (paid) | Login |
+| GET | `/api/orders`, `/api/my-courses` | Xaridlar, kurslarim | Login |
+| GET | `/api/learn/:courseId` | Darslar va videolar | Sotib olgan |
+| POST | `/api/learn/:courseId/lessons/:lessonId/toggle` | Darsni belgilash | Sotib olgan |
+| GET | `/api/certificate/:courseId` | Sertifikat | Kursni tugatgan |
+| GET/PATCH/POST | `/api/admin/...` | Statistika, kurslar, buyurtmalar, foydalanuvchilar | Admin |
 
-## Internetga joylash (deploy) — Render
+## Deploy (Render)
 
-1. https://github.com da yangi repository oching va loyiha fayllarini yuklang
-   (`node_modules` va `data/db.json` yuklanmaydi, ular `.gitignore` da ko'rsatilgan).
-2. https://render.com ga GitHub orqali kiring.
-3. **New → Web Service** ni bosing va repository'ni tanlang.
-4. Sozlamalar:
-   - Build Command: `npm install`
-   - Start Command: `npm start`
-   - Instance type: **Free**
-5. **Deploy** ni bosing. Bir necha daqiqadan keyin sayt `https://<nom>.onrender.com` manzilida ochiladi.
+GitHub repo → Render → Web Service: Build `npm install`, Start `npm start`, Free tarif.
 
-> **Bilish kerak:** Render bepul tarifida server bir muddat ishlatilmasa "uxlaydi" va birinchi ochilishda
-> taxminan 30–60 soniya kutiladi. Server qayta ishga tushganda `db.json` dagi ma'lumotlar
-> (ro'yxatdan o'tganlar va xaridlar) o'chib ketishi mumkin. Taqdimot oldidan saytni bir marta ochib qo'ying.
-> Ma'lumotlarni doimiy saqlash uchun keyingi qadam: haqiqiy ma'lumotlar bazasi (masalan, PostgreSQL yoki MongoDB Atlas).
+> **Cheklov:** Render bepul tarifida server uxlab qoladi (birinchi ochilish ~50 soniya) va qayta
+> ishga tushganda `db.json` tozalanadi. Doimiy saqlash uchun `src/store.js` ni PostgreSQL bilan
+> almashtirish yoki `DATA_DIR` ni doimiy diskka yoʻnaltirish kerak.
 
-## Video qo'shish
+## Video qoʻshish
 
-Hozir darslarda video o'rnida joy ko'rsatiladi. Video qo'shish uchun `data/courses.json` dagi
-darsning `videoUrl` maydonini to'ldiring:
+`data/courses.json` (yoki keyinchalik admin panel) dagi darsning `videoUrl` maydoni:
+- YouTube: `"videoUrl": "https://www.youtube.com/watch?v=XXXXXXXXXXX"`
+- Oʻz fayli: mp4 ni `public/videos/` ga qoʻyib, `"videoUrl": "/videos/dars1.mp4"`
 
-- **YouTube (eng oson):** videoni "Unlisted" qilib yuklang va havolasini yozing:
-  `"videoUrl": "https://www.youtube.com/watch?v=XXXXXXXXXXX"`
-- **O'z fayli:** mp4 faylni `public/videos/` ga qo'ying va yozing: `"videoUrl": "/videos/dars1.mp4"`
-  (GitHub 100 MB dan katta fayllarni qabul qilmaydi).
-- **Professional usul:** admin panel orqali yuklash, bulutli xotira (S3 / R2) va faqat
-  sotib olganlarga vaqtinchalik havola berish. Batafsil izoh `public/js/learn.js` boshida.
+Batafsil izoh `public/js/learn.js` boshida.
 
-## Haqiqiy to'lovni ulash
+## Haqiqiy toʻlov
 
-Hozir to'lov demo rejimda ishlaydi. Payme yoki Click ulash tartibi `server.js` dagi
-`/api/purchases` oldidagi izohda yozilgan: merchant sifatida ro'yxatdan o'tish → xaridni "pending"
-holatida yaratish → to'lov tizimi webhook yuborganda "paid" qilish.
+Hozir demo. Payme/Click ulanganda `POST /api/orders/:id/pay` oʻrniga toʻlov tizimining imzolangan
+webhookʼi buyurtmani "paid" qiladi. Batafsil — `src/routes/orders.js` boshidagi izoh.
