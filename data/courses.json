@@ -1,0 +1,206 @@
+[
+  {
+    "id": 1,
+    "title": "Frontend dasturchi: noldan",
+    "category": "Dasturlash",
+    "level": "Boshlang'ich",
+    "duration": "4 oy",
+    "price": 1490000,
+    "oldPrice": 1990000,
+    "rating": 4.9,
+    "students": 1840,
+    "icon": "</>",
+    "colors": ["#5b3df5", "#9b7bff"],
+    "short": "HTML, CSS va JavaScript'ni o'rganib, birinchi saytingizni internetga joylang.",
+    "description": "Kurs dasturlashni hech qachon o'rganmaganlar uchun. Har bir moduldan keyin amaliy loyiha bo'ladi, kurs oxirida esa portfolio uchun to'liq ishlaydigan sayt tayyor bo'ladi.",
+    "whatYouLearn": ["Semantik HTML va zamonaviy CSS (Flexbox, Grid)", "Responsive, ya'ni telefonga moslashgan sahifalar", "JavaScript asoslari va DOM bilan ishlash", "fetch() orqali API bilan ishlash", "Git, GitHub va saytni deploy qilish"],
+    "teacher": { "name": "Jasur Karimov", "role": "Senior Frontend Developer", "bio": "8 yillik tajriba, xalqaro mahsulot kompaniyalarida interfeyslar yaratgan." },
+    "modules": [
+      { "title": "HTML va CSS asoslari", "lessons": [
+        { "id": "m1l1", "title": "Veb qanday ishlaydi", "duration": "12 daq", "videoUrl": "" },
+        { "id": "m1l2", "title": "HTML teglari va sahifa tuzilmasi", "duration": "18 daq", "videoUrl": "" },
+        { "id": "m1l3", "title": "CSS selektorlar va box model", "duration": "22 daq", "videoUrl": "" }
+      ]},
+      { "title": "Layout va responsive", "lessons": [
+        { "id": "m2l1", "title": "Flexbox amalda", "duration": "20 daq", "videoUrl": "" },
+        { "id": "m2l2", "title": "CSS Grid", "duration": "19 daq", "videoUrl": "" },
+        { "id": "m2l3", "title": "Media query va mobil dizayn", "duration": "16 daq", "videoUrl": "" }
+      ]},
+      { "title": "JavaScript", "lessons": [
+        { "id": "m3l1", "title": "O'zgaruvchilar, funksiyalar, massivlar", "duration": "25 daq", "videoUrl": "" },
+        { "id": "m3l2", "title": "DOM va hodisalar (events)", "duration": "21 daq", "videoUrl": "" },
+        { "id": "m3l3", "title": "fetch va API bilan ishlash", "duration": "24 daq", "videoUrl": "" }
+      ]}
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Python dasturlash",
+    "category": "Dasturlash",
+    "level": "Boshlang'ich",
+    "duration": "3 oy",
+    "price": 1290000,
+    "oldPrice": 1690000,
+    "rating": 4.8,
+    "students": 2310,
+    "icon": "Py",
+    "colors": ["#0f766e", "#2dd4bf"],
+    "short": "Eng mashhur tillardan birini o'rganing: avtomatlashtirish, botlar va backend.",
+    "description": "Python sintaksisidan boshlab, real vazifalarni avtomatlashtirishgacha. Kurs davomida Telegram bot va kichik veb-ilova yozasiz.",
+    "whatYouLearn": ["Python sintaksisi va ma'lumot turlari", "Funksiyalar, modullar va fayllar bilan ishlash", "OOP asoslari", "Telegram bot yaratish", "Oddiy backend yozish"],
+    "teacher": { "name": "Dilnoza Rahimova", "role": "Python Backend Engineer", "bio": "Fintech loyihalarda backend tizimlarni ishlab chiqqan, 5 yildan beri dars beradi." },
+    "modules": [
+      { "title": "Python asoslari", "lessons": [
+        { "id": "m1l1", "title": "Python'ni o'rnatish va birinchi dastur", "duration": "10 daq", "videoUrl": "" },
+        { "id": "m1l2", "title": "O'zgaruvchilar va turlar", "duration": "17 daq", "videoUrl": "" },
+        { "id": "m1l3", "title": "Shartlar va sikllar", "duration": "20 daq", "videoUrl": "" }
+      ]},
+      { "title": "Funksiyalar va OOP", "lessons": [
+        { "id": "m2l1", "title": "Funksiyalar", "duration": "18 daq", "videoUrl": "" },
+        { "id": "m2l2", "title": "Klasslar va obyektlar", "duration": "23 daq", "videoUrl": "" },
+        { "id": "m2l3", "title": "Fayllar va xatoliklar bilan ishlash", "duration": "15 daq", "videoUrl": "" }
+      ]},
+      { "title": "Amaliy loyihalar", "lessons": [
+        { "id": "m3l1", "title": "Telegram bot: boshlash", "duration": "26 daq", "videoUrl": "" },
+        { "id": "m3l2", "title": "Bot uchun ma'lumotlar bazasi", "duration": "22 daq", "videoUrl": "" },
+        { "id": "m3l3", "title": "Botni serverga joylash", "duration": "14 daq", "videoUrl": "" }
+      ]}
+    ]
+  },
+  {
+    "id": 3,
+    "title": "UI/UX dizayner",
+    "category": "Dizayn",
+    "level": "Boshlang'ich",
+    "duration": "3 oy",
+    "price": 1390000,
+    "oldPrice": 1790000,
+    "rating": 4.9,
+    "students": 1290,
+    "icon": "UX",
+    "colors": ["#db2777", "#f9a8d4"],
+    "short": "Figma'da qulay va chiroyli interfeyslar loyihalashni o'rganing.",
+    "description": "Foydalanuvchini tadqiq qilishdan tortib tayyor prototipgacha. Kurs oxirida portfolio uchun 2 ta to'liq keys bo'ladi.",
+    "whatYouLearn": ["Figma bilan professional ishlash", "Foydalanuvchi tadqiqoti va CJM", "Wireframe va prototiplash", "Kompozitsiya, rang, tipografika", "Dizayn tizimi yaratish"],
+    "teacher": { "name": "Madina Yusupova", "role": "Lead Product Designer", "bio": "Mobil ilovalar va bank mahsulotlari dizayni bo'yicha 7 yillik tajriba." },
+    "modules": [
+      { "title": "Dizayn asoslari", "lessons": [
+        { "id": "m1l1", "title": "UI va UX farqi", "duration": "11 daq", "videoUrl": "" },
+        { "id": "m1l2", "title": "Figma interfeysi", "duration": "19 daq", "videoUrl": "" },
+        { "id": "m1l3", "title": "Rang va tipografika", "duration": "21 daq", "videoUrl": "" }
+      ]},
+      { "title": "UX jarayoni", "lessons": [
+        { "id": "m2l1", "title": "Foydalanuvchi bilan intervyu", "duration": "17 daq", "videoUrl": "" },
+        { "id": "m2l2", "title": "User flow va CJM", "duration": "20 daq", "videoUrl": "" },
+        { "id": "m2l3", "title": "Wireframe chizish", "duration": "18 daq", "videoUrl": "" }
+      ]},
+      { "title": "UI va prototip", "lessons": [
+        { "id": "m3l1", "title": "Komponentlar va auto layout", "duration": "24 daq", "videoUrl": "" },
+        { "id": "m3l2", "title": "Interaktiv prototip", "duration": "16 daq", "videoUrl": "" },
+        { "id": "m3l3", "title": "Portfolio keysini taqdim etish", "duration": "15 daq", "videoUrl": "" }
+      ]}
+    ]
+  },
+  {
+    "id": 4,
+    "title": "SMM va target reklama",
+    "category": "Marketing",
+    "level": "Boshlang'ich",
+    "duration": "2 oy",
+    "price": 990000,
+    "oldPrice": 1290000,
+    "rating": 4.7,
+    "students": 2780,
+    "icon": "#",
+    "colors": ["#ea580c", "#fdba74"],
+    "short": "Instagram va Telegram'da brend yuritish va natija beradigan reklama sozlash.",
+    "description": "Kontent-strategiyadan target reklama va natijalarni tahlil qilishgacha. Har bir modul real brend misolida o'tiladi.",
+    "whatYouLearn": ["Kontent-strategiya va kontent-reja", "Reels va stories uchun ssenariy", "Meta Ads'da target reklama", "Auditoriya va raqobatchilar tahlili", "Natijalarni o'lchash: CTR, CPC, CPL"],
+    "teacher": { "name": "Bobur Aliyev", "role": "Performance Marketing Lead", "bio": "50 dan ortiq brend uchun reklama kampaniyalarini boshqargan." },
+    "modules": [
+      { "title": "SMM strategiya", "lessons": [
+        { "id": "m1l1", "title": "Brend va auditoriya", "duration": "14 daq", "videoUrl": "" },
+        { "id": "m1l2", "title": "Kontent-reja tuzish", "duration": "18 daq", "videoUrl": "" },
+        { "id": "m1l3", "title": "Vizual uslub", "duration": "13 daq", "videoUrl": "" }
+      ]},
+      { "title": "Kontent ishlab chiqarish", "lessons": [
+        { "id": "m2l1", "title": "Reels ssenariysi", "duration": "16 daq", "videoUrl": "" },
+        { "id": "m2l2", "title": "Telefonda montaj", "duration": "20 daq", "videoUrl": "" },
+        { "id": "m2l3", "title": "Matn yozish (copywriting)", "duration": "15 daq", "videoUrl": "" }
+      ]},
+      { "title": "Target reklama", "lessons": [
+        { "id": "m3l1", "title": "Meta Ads kabineti", "duration": "22 daq", "videoUrl": "" },
+        { "id": "m3l2", "title": "Kampaniya sozlash", "duration": "25 daq", "videoUrl": "" },
+        { "id": "m3l3", "title": "Tahlil va optimizatsiya", "duration": "19 daq", "videoUrl": "" }
+      ]}
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Data analitika: Excel, SQL, Power BI",
+    "category": "Analitika",
+    "level": "O'rta",
+    "duration": "4 oy",
+    "price": 1690000,
+    "oldPrice": 2190000,
+    "rating": 4.8,
+    "students": 960,
+    "icon": "SQL",
+    "colors": ["#1d4ed8", "#60a5fa"],
+    "short": "Ma'lumotlardan xulosa chiqarishni va biznes uchun dashboard yasashni o'rganing.",
+    "description": "Kurs Excel bilan ishlaganlar va raqamlar bilan ishlashni yaxshi ko'radiganlar uchun. Real kompaniya ma'lumotlari ustida amaliyot qilasiz.",
+    "whatYouLearn": ["Excel: formulalar va pivot jadvallar", "SQL so'rovlari: SELECT, JOIN, GROUP BY", "Power BI'da dashboard", "Biznes metrikalar", "Natijalarni taqdim etish"],
+    "teacher": { "name": "Sardor Tursunov", "role": "Senior Data Analyst", "bio": "Retail va telekom kompaniyalarida analitika bo'limini boshqargan." },
+    "modules": [
+      { "title": "Excel", "lessons": [
+        { "id": "m1l1", "title": "Formulalar va funksiyalar", "duration": "20 daq", "videoUrl": "" },
+        { "id": "m1l2", "title": "Pivot jadvallar", "duration": "18 daq", "videoUrl": "" },
+        { "id": "m1l3", "title": "Diagrammalar", "duration": "14 daq", "videoUrl": "" }
+      ]},
+      { "title": "SQL", "lessons": [
+        { "id": "m2l1", "title": "SELECT va WHERE", "duration": "19 daq", "videoUrl": "" },
+        { "id": "m2l2", "title": "JOIN turlari", "duration": "24 daq", "videoUrl": "" },
+        { "id": "m2l3", "title": "Guruhlash va agregatsiya", "duration": "21 daq", "videoUrl": "" }
+      ]},
+      { "title": "Power BI", "lessons": [
+        { "id": "m3l1", "title": "Ma'lumot yuklash va tozalash", "duration": "22 daq", "videoUrl": "" },
+        { "id": "m3l2", "title": "Dashboard yaratish", "duration": "26 daq", "videoUrl": "" },
+        { "id": "m3l3", "title": "Hisobotni taqdim etish", "duration": "13 daq", "videoUrl": "" }
+      ]}
+    ]
+  },
+  {
+    "id": 6,
+    "title": "Sun'iy intellekt bilan ishlash",
+    "category": "AI",
+    "level": "Boshlang'ich",
+    "duration": "6 hafta",
+    "price": 790000,
+    "oldPrice": 990000,
+    "rating": 4.9,
+    "students": 3120,
+    "icon": "AI",
+    "colors": ["#14131a", "#6b6880"],
+    "short": "ChatGPT, Claude va boshqa AI vositalarni ish va o'qishda samarali qo'llang.",
+    "description": "Har qanday kasb egasi uchun amaliy kurs: to'g'ri prompt yozish, matn, rasm va jadvallar bilan AI yordamida ishlash, ishni avtomatlashtirish.",
+    "whatYouLearn": ["Prompt yozish qoidalari", "AI bilan matn va hujjatlar", "Rasm va video generatsiya", "Jadval va ma'lumot tahlili", "Kundalik vazifalarni avtomatlashtirish"],
+    "teacher": { "name": "Aziza Nematova", "role": "AI Product Manager", "bio": "Kompaniyalarga AI vositalarini joriy qilish bo'yicha maslahatchi." },
+    "modules": [
+      { "title": "AI asoslari", "lessons": [
+        { "id": "m1l1", "title": "Til modellari qanday ishlaydi", "duration": "13 daq", "videoUrl": "" },
+        { "id": "m1l2", "title": "Yaxshi prompt tuzilmasi", "duration": "17 daq", "videoUrl": "" },
+        { "id": "m1l3", "title": "Xatolar va cheklovlar", "duration": "11 daq", "videoUrl": "" }
+      ]},
+      { "title": "Amaliy qo'llash", "lessons": [
+        { "id": "m2l1", "title": "Matn va hujjatlar", "duration": "18 daq", "videoUrl": "" },
+        { "id": "m2l2", "title": "Rasm generatsiyasi", "duration": "16 daq", "videoUrl": "" },
+        { "id": "m2l3", "title": "Jadval va tahlil", "duration": "19 daq", "videoUrl": "" }
+      ]},
+      { "title": "Avtomatlashtirish", "lessons": [
+        { "id": "m3l1", "title": "Takroriy vazifalarni topish", "duration": "12 daq", "videoUrl": "" },
+        { "id": "m3l2", "title": "AI + jadval + pochta", "duration": "21 daq", "videoUrl": "" },
+        { "id": "m3l3", "title": "Shaxsiy AI-yordamchi", "duration": "15 daq", "videoUrl": "" }
+      ]}
+    ]
+  }
+]
