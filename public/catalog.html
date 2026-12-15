@@ -4,46 +4,56 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kurslar katalogi — Evrika!</title>
-  <meta name="description" content="Evrika! — zamonaviy kasblarni onlayn o'rganing">
+  <meta name="description" content="Evrika! kurslar katalogi: dasturlash, dizayn, marketing, analitika va sunʼiy intellekt.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Evrika!">
+  <meta property="og:title" content="Kurslar katalogi — Evrika!">
+  <meta property="og:description" content="Evrika! kurslar katalogi: dasturlash, dizayn, marketing, analitika va sunʼiy intellekt.">
+  <meta name="theme-color" content="#5b3df5">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <header id="header"></header>
-  <main class="container">
+  <noscript><p class="container" style="padding:40px 20px">Sayt toʻliq ishlashi uchun brauzeringizda JavaScript yoqilgan boʻlishi kerak.</p></noscript>
+  <main id="main" class="container">
     <div class="page-head">
       <h1>Kurslar katalogi</h1>
-      <p class="muted">Kasbingizni tanlang va bugun o'qishni boshlang</p>
-      <div class="chips" id="categoryChips"></div>
-      <!-- Filtrlar: har o'zgarishda catalog.js API'ga yangi so'rov yuboradi -->
+      <p class="muted">Kasbingizni tanlang va bugun oʻqishni boshlang</p>
+      <div class="chips" id="categoryChips" role="group" aria-label="Kategoriya"></div>
       <div class="filters">
-        <input class="input" type="search" id="search" placeholder="Kurs nomi bo'yicha qidirish..." aria-label="Qidirish">
-        <select class="input" id="level" aria-label="Daraja">
+        <label class="sr-only" for="search">Qidirish</label>
+        <input class="input" type="search" id="search" placeholder="Kurs nomi boʻyicha qidirish...">
+        <label class="sr-only" for="level">Daraja</label>
+        <select class="input" id="level">
           <option value="">Barcha darajalar</option>
-          <option value="Boshlang'ich">Boshlang'ich</option>
-          <option value="O'rta">O'rta</option>
+          <option value="Boshlangʻich">Boshlangʻich</option>
+          <option value="Oʻrta">Oʻrta</option>
+          <option value="Yuqori">Yuqori</option>
         </select>
-        <select class="input" id="sort" aria-label="Saralash">
+        <label class="sr-only" for="sort">Saralash</label>
+        <select class="input" id="sort">
           <option value="popular">Avval mashhurlari</option>
-          <option value="rating">Reyting bo'yicha</option>
+          <option value="rating">Reyting boʻyicha</option>
           <option value="price-asc">Avval arzonlari</option>
           <option value="price-desc">Avval qimmatlari</option>
         </select>
       </div>
     </div>
-    <p class="results-info" id="resultsInfo"></p>
+    <p class="results-info" id="resultsInfo" aria-live="polite"></p>
     <div class="grid-courses" id="courses"></div>
     <div class="empty hidden" id="empty">
-      <div class="empty-icon">🔍</div>
       <h3>Hech narsa topilmadi</h3>
-      <p class="muted">Boshqa so'z bilan qidirib ko'ring yoki filtrlarni tozalang.</p>
+      <p class="muted">Boshqa soʻz bilan qidirib koʻring yoki filtrlarni tozalang.</p>
       <button class="btn btn-outline" id="resetFilters">Filtrlarni tozalash</button>
     </div>
     <div style="height:40px"></div>
   </main>
   <footer id="footer"></footer>
-  <script src="js/common.js"></script>
-  <script src="js/catalog.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/catalog.js"></script>
 </body>
 </html>

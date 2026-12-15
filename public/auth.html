@@ -4,41 +4,55 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kirish — Evrika!</title>
-  <meta name="description" content="Evrika! — zamonaviy kasblarni onlayn o'rganing">
+  <meta name="description" content="Evrika! — dasturlash, dizayn, marketing va analitika boʻyicha amaliy onlayn kurslar.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Evrika!">
+  <meta property="og:title" content="Kirish — Evrika!">
+  <meta property="og:description" content="Evrika! — dasturlash, dizayn, marketing va analitika boʻyicha amaliy onlayn kurslar.">
+  <meta name="theme-color" content="#5b3df5">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <header id="header"></header>
-  <main class="container">
+  <noscript><p class="container" style="padding:40px 20px">Sayt toʻliq ishlashi uchun brauzeringizda JavaScript yoqilgan boʻlishi kerak.</p></noscript>
+  <main id="main" class="container">
     <div class="auth-wrap panel">
-      <div class="tabs">
-        <button class="tab active" data-mode="login">Kirish</button>
-        <button class="tab" data-mode="register">Ro'yxatdan o'tish</button>
+      <div class="tabs" role="tablist">
+        <button class="tab active" role="tab" data-mode="login">Kirish</button>
+        <button class="tab" role="tab" data-mode="register">Roʻyxatdan oʻtish</button>
       </div>
-      <h2 id="authTitle">Xush kelibsiz!</h2>
+      <h1 class="h2" id="authTitle">Xush kelibsiz!</h1>
       <p class="muted" id="authSubtitle">Kurslaringizni davom ettirish uchun tizimga kiring</p>
       <form id="authForm" novalidate>
         <div class="field hidden" id="nameField">
           <label for="name">Ismingiz</label>
-          <input class="input" id="name" name="name" autocomplete="name" placeholder="Azizbek">
+          <input class="input" id="name" name="name" autocomplete="name" maxlength="60" placeholder="Azizbek">
         </div>
         <div class="field">
           <label for="email">Email</label>
-          <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="siz@example.com">
+          <input class="input" id="email" name="email" type="email" autocomplete="email" maxlength="100" placeholder="siz@example.com">
         </div>
         <div class="field">
           <label for="password">Parol</label>
-          <input class="input" id="password" name="password" type="password" autocomplete="current-password" placeholder="Kamida 6 ta belgi">
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" maxlength="100" placeholder="Kamida 6 ta belgi">
         </div>
-        <p class="form-error" id="formError"></p>
+        <label class="checkbox hidden" id="termsField">
+          <input type="checkbox" id="acceptTerms">
+          <span>Men <a href="/oferta.html" target="_blank">ommaviy oferta</a> va <a href="/privacy.html" target="_blank">maxfiylik siyosati</a> bilan tanishdim va roziman</span>
+        </label>
+        <p class="form-error" id="formError" role="alert"></p>
         <button class="btn btn-primary btn-block btn-lg" type="submit" id="submitBtn">Kirish</button>
+        <p class="muted small center hidden" id="forgotHint" style="margin-top:14px">Parolni unutdingizmi? <a href="mailto:info@evrika.uz">Qoʻllab-quvvatlashga yozing</a></p>
       </form>
     </div>
   </main>
   <footer id="footer"></footer>
-  <script src="js/common.js"></script>
-  <script src="js/auth.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/auth.js"></script>
 </body>
 </html>

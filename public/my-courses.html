@@ -4,25 +4,53 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mening kurslarim — Evrika!</title>
-  <meta name="description" content="Evrika! — zamonaviy kasblarni onlayn o'rganing">
+  <meta name="description" content="Evrika! — dasturlash, dizayn, marketing va analitika boʻyicha amaliy onlayn kurslar.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Evrika!">
+  <meta property="og:title" content="Mening kurslarim — Evrika!">
+  <meta property="og:description" content="Evrika! — dasturlash, dizayn, marketing va analitika boʻyicha amaliy onlayn kurslar.">
+  <meta name="theme-color" content="#5b3df5">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <header id="header"></header>
-  <main class="container">
+  <noscript><p class="container" style="padding:40px 20px">Sayt toʻliq ishlashi uchun brauzeringizda JavaScript yoqilgan boʻlishi kerak.</p></noscript>
+  <main id="main" class="container">
     <div class="profile-head" id="profileHead"></div>
-    <div class="tabs" style="max-width:420px">
-      <button class="tab active" data-tab="courses">Kurslarim</button>
-      <button class="tab" data-tab="orders">Xaridlar tarixi</button>
+    <div class="tabs tabs-3" role="tablist">
+      <button class="tab active" role="tab" data-tab="courses">Kurslarim</button>
+      <button class="tab" role="tab" data-tab="orders">Xaridlar tarixi</button>
+      <button class="tab" role="tab" data-tab="settings">Sozlamalar</button>
     </div>
     <section id="tab-courses"><div class="loader">Yuklanmoqda...</div></section>
     <section id="tab-orders" class="hidden"></section>
+    <section id="tab-settings" class="hidden">
+      <div class="settings-grid">
+        <form class="panel" id="profileForm" novalidate>
+          <h2 class="h3">Profil</h2>
+          <div class="field"><label for="profileName">Ism</label><input class="input" id="profileName" maxlength="60" autocomplete="name"></div>
+          <div class="field"><label for="profileEmail">Email</label><input class="input" id="profileEmail" disabled></div>
+          <p class="form-error" id="profileError" role="alert"></p>
+          <button class="btn btn-primary" type="submit">Saqlash</button>
+        </form>
+        <form class="panel" id="passwordForm" novalidate>
+          <h2 class="h3">Parolni oʻzgartirish</h2>
+          <div class="field"><label for="currentPassword">Joriy parol</label><input class="input" id="currentPassword" type="password" autocomplete="current-password"></div>
+          <div class="field"><label for="newPassword">Yangi parol</label><input class="input" id="newPassword" type="password" autocomplete="new-password" placeholder="Kamida 6 ta belgi"></div>
+          <p class="form-error" id="passwordError" role="alert"></p>
+          <button class="btn btn-primary" type="submit">Parolni yangilash</button>
+        </form>
+      </div>
+    </section>
     <div style="height:40px"></div>
   </main>
   <footer id="footer"></footer>
-  <script src="js/common.js"></script>
-  <script src="js/my-courses.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/my-courses.js"></script>
 </body>
 </html>

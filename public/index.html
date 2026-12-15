@@ -4,24 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Evrika! — onlayn kurslar</title>
-  <meta name="description" content="Evrika! — zamonaviy kasblarni onlayn o'rganing">
+  <meta name="description" content="Evrika! — dasturlash, dizayn, marketing va analitika boʻyicha amaliy onlayn kurslar.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Evrika!">
+  <meta property="og:title" content="Evrika! — onlayn kurslar">
+  <meta property="og:description" content="Evrika! — dasturlash, dizayn, marketing va analitika boʻyicha amaliy onlayn kurslar.">
+  <meta name="theme-color" content="#5b3df5">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <header id="header"></header>
-  <main>
-    <!-- HERO: birinchi ekran -->
+  <noscript><p class="container" style="padding:40px 20px">Sayt toʻliq ishlashi uchun brauzeringizda JavaScript yoqilgan boʻlishi kerak.</p></noscript>
+  <main id="main">
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <span class="badge badge-soft">Yangi oqim: yanvar 2027</span>
-          <h1 style="margin-top:16px">Kelajak kasbini <span class="hl">noldan</span> o'rganing</h1>
-          <p class="hero-lead">Dasturlash, dizayn, marketing va analitika bo'yicha amaliy onlayn kurslar. O'zingizga qulay vaqtda o'qing, portfolio yig'ing.</p>
-          <!-- Qidiruv formasi katalog sahifasiga ?q= parametri bilan o'tadi -->
-          <form class="hero-search" action="catalog.html" method="get">
-            <input type="search" name="q" placeholder="Qaysi kasbni o'rganmoqchisiz?" aria-label="Kurs qidirish">
+          <span class="badge badge-soft">Onlayn · oʻz tempingizda</span>
+          <h1 style="margin-top:16px">Kelajak kasbini <span class="hl">noldan</span> oʻrganing</h1>
+          <p class="hero-lead">Dasturlash, dizayn, marketing va analitika boʻyicha amaliy onlayn kurslar. Oʻzingizga qulay vaqtda oʻqing, portfolio yigʻing.</p>
+          <form class="hero-search" action="/catalog.html" method="get" role="search">
+            <label for="heroSearch" class="sr-only">Kurs qidirish</label>
+            <input id="heroSearch" type="search" name="q" placeholder="Qaysi kasbni oʻrganmoqchisiz?">
             <button class="btn btn-primary" type="submit">Qidirish</button>
           </form>
           <div class="chips" id="heroCategories"></div>
@@ -37,68 +44,65 @@
       </div>
     </section>
 
-    <!-- RAQAMLAR -->
-    <section>
+    <!-- Raqamlar /api/stats dan hisoblanadi (home.js) -->
+    <section aria-label="Raqamlarda Evrika!">
       <div class="container stats">
-        <div class="stat"><b>12 300+</b><span>o'quvchi</span></div>
-        <div class="stat"><b id="statCourses">6</b><span>amaliy kurs</span></div>
-        <div class="stat"><b>4.8 ★</b><span>o'rtacha baho</span></div>
+        <div class="stat"><b id="statStudents">—</b><span>oʻquvchi</span></div>
+        <div class="stat"><b id="statCourses">—</b><span>amaliy kurs</span></div>
+        <div class="stat"><b id="statRating">—</b><span>oʻrtacha baho</span></div>
         <div class="stat"><b>24/7</b><span>darslarga kirish</span></div>
       </div>
     </section>
 
-    <!-- MASHHUR KURSLAR: ma'lumot /api/courses dan keladi (home.js) -->
     <section class="section">
       <div class="container">
         <div class="section-head">
           <h2>Mashhur kurslar</h2>
-          <a href="catalog.html" class="btn btn-outline">Barcha kurslar →</a>
+          <a href="/catalog.html" class="btn btn-outline">Barcha kurslar →</a>
         </div>
-        <div class="grid-courses" id="popularCourses">
+        <div class="grid-courses" id="popularCourses" aria-busy="true">
           <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
         </div>
       </div>
     </section>
 
-    <!-- QANDAY O'QIYSIZ -->
     <section class="section" id="how">
       <div class="container">
-        <h2>Qanday o'qiysiz</h2>
-        <p class="muted" style="margin-bottom:28px">To'rt qadamda yangi kasbga</p>
-        <div class="steps">
-          <div class="step"><h3>Kursni tanlang</h3><p>Katalogdan yo'nalish va darajangizga mos kursni toping.</p></div>
-          <div class="step"><h3>Onlayn to'lang</h3><p>Karta, Payme yoki Click orqali bir necha soniyada.</p></div>
-          <div class="step"><h3>Darslarni o'ting</h3><p>Video darslar va topshiriqlar shaxsiy kabinetingizda.</p></div>
-          <div class="step"><h3>Natijaga erishing</h3><p>Progressni kuzating va portfolio uchun loyiha qiling.</p></div>
-        </div>
+        <h2>Qanday oʻqiysiz</h2>
+        <p class="muted" style="margin-bottom:28px">Toʻrt qadamda yangi kasbga</p>
+        <ol class="steps">
+          <li class="step"><h3>Kursni tanlang</h3><p>Katalogdan yoʻnalish va darajangizga mos kursni toping.</p></li>
+          <li class="step"><h3>Onlayn toʻlang</h3><p>Karta, Payme yoki Click orqali bir necha soniyada.</p></li>
+          <li class="step"><h3>Darslarni oʻting</h3><p>Video darslar va uy vazifalari shaxsiy kabinetingizda.</p></li>
+          <li class="step"><h3>Sertifikat oling</h3><p>Kursni tugatib, sertifikat va portfolio uchun loyihaga ega boʻling.</p></li>
+        </ol>
       </div>
     </section>
 
-    <!-- BIZ HAQIMIZDA -->
     <section class="section" id="about">
       <div class="container about">
         <div>
           <h2>Biz haqimizda</h2>
-          <p class="muted">Evrika! — O'zbekistondagi o'quvchilar uchun zamonaviy kasblarni o'zbek tilida o'rgatadigan onlayn platforma. Kurslarni amaliyotchi mutaxassislar tayyorlaydi.</p>
-          <a href="catalog.html" class="btn btn-primary">Kursni tanlash</a>
+          <p class="muted">Evrika! — Oʻzbekistondagi oʻquvchilar uchun zamonaviy kasblarni oʻzbek tilida oʻrgatadigan onlayn platforma. Kurslarni amaliyotchi mutaxassislar tayyorlaydi.</p>
+          <a href="/catalog.html" class="btn btn-primary">Kursni tanlash</a>
         </div>
-        <div class="about-list">
-          <div class="about-item"><span class="ico">1</span><div><b>Amaliyotchi ustozlar</b><p>Har bir o'qituvchi o'z sohasida kamida 5 yil ishlagan.</p></div></div>
-          <div class="about-item"><span class="ico">2</span><div><b>O'z tezligingizda</b><p>Darslar 24/7 ochiq: ish yoki o'qish bilan birga olib boring.</p></div></div>
-          <div class="about-item"><span class="ico">3</span><div><b>Progress nazorati</b><p>Kabinetda har bir kurs bo'yicha qancha o'tganingiz ko'rinadi.</p></div></div>
-        </div>
+        <ul class="about-list">
+          <li class="about-item"><span class="ico">1</span><div><b>Amaliyotchi ustozlar</b><p>Har bir oʻqituvchi oʻz sohasida kamida 5 yil ishlagan.</p></div></li>
+          <li class="about-item"><span class="ico">2</span><div><b>Oʻz tezligingizda</b><p>Darslar 24/7 ochiq: ish yoki oʻqish bilan birga olib boring.</p></div></li>
+          <li class="about-item"><span class="ico">3</span><div><b>Progress va sertifikat</b><p>Kabinetda progress koʻrinadi, kurs oxirida sertifikat beriladi.</p></div></li>
+        </ul>
       </div>
     </section>
 
-    <!-- FAQ: <details> tegi JS'siz ochiladi-yopiladi -->
     <section class="section" id="faq">
       <div class="container">
-        <h2>Ko'p beriladigan savollar</h2>
+        <h2>Koʻp beriladigan savollar</h2>
         <div class="faq" style="margin-top:24px">
-          <details><summary>Kursni qanday sotib olaman?</summary><p>Ro'yxatdan o'ting, kurs sahifasida "Sotib olish" tugmasini bosing va to'lov usulini tanlang. Kurs darhol kabinetingizda paydo bo'ladi.</p></details>
-          <details><summary>Darslarni qayerdan ko'raman?</summary><p>"Mening kurslarim" bo'limida. U yerdan "Davom ettirish" tugmasi sizni keyingi darsga olib boradi.</p></details>
-          <details><summary>Kurslarga kirish muddati bormi?</summary><p>Yo'q, sotib olingan kurs umrbod sizda qoladi.</p></details>
-          <details><summary>Oldin tajribam bo'lmasa-chi?</summary><p>"Boshlang'ich" darajadagi kurslar noldan boshlaydiganlar uchun mo'ljallangan.</p></details>
+          <details><summary>Kursni qanday sotib olaman?</summary><p>Roʻyxatdan oʻting, kurs sahifasida "Sotib olish" tugmasini bosing va toʻlov usulini tanlang. Toʻlovdan keyin kurs darhol kabinetingizda paydo boʻladi.</p></details>
+          <details><summary>Promokod bormi?</summary><p>Ha, toʻlov sahifasida promokod kiritish maydoni bor. Masalan, talabalar uchun STUDENT20.</p></details>
+          <details><summary>Darslarni qayerdan koʻraman?</summary><p>"Mening kurslarim" boʻlimida. "Davom ettirish" tugmasi sizni keyingi oʻtilmagan darsga olib boradi.</p></details>
+          <details><summary>Sertifikat beriladimi?</summary><p>Ha, kursdagi barcha darslarni tugatganingizdan keyin kabinetingizda sertifikat ochiladi va uni PDF qilib saqlash mumkin.</p></details>
+          <details><summary>Oldin tajribam boʻlmasa-chi?</summary><p>"Boshlangʻich" darajadagi kurslar noldan boshlaydiganlar uchun moʻljallangan.</p></details>
         </div>
       </div>
     </section>
@@ -106,14 +110,14 @@
     <section class="section">
       <div class="container">
         <div class="cta">
-          <div><h2>Birinchi qadamni bugun qo'ying</h2><p>Ro'yxatdan o'tish bepul va bir daqiqa vaqt oladi.</p></div>
-          <a href="auth.html?mode=register" class="btn btn-accent btn-lg">Boshlash</a>
+          <div><h2>Birinchi qadamni bugun qoʻying</h2><p>Roʻyxatdan oʻtish bepul va bir daqiqa vaqt oladi.</p></div>
+          <a href="/auth.html?mode=register" class="btn btn-accent btn-lg">Boshlash</a>
         </div>
       </div>
     </section>
   </main>
   <footer id="footer"></footer>
-  <script src="js/common.js"></script>
-  <script src="js/home.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/home.js"></script>
 </body>
 </html>

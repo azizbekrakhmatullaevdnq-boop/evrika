@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin panel — Evrika!</title>
+  <meta name="description" content="Evrika! — dasturlash, dizayn, marketing va analitika boʻyicha amaliy onlayn kurslar.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Evrika!">
+  <meta property="og:title" content="Admin panel — Evrika!">
+  <meta property="og:description" content="Evrika! — dasturlash, dizayn, marketing va analitika boʻyicha amaliy onlayn kurslar.">
+  <meta name="theme-color" content="#5b3df5">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header id="header"></header>
+  <noscript><p class="container" style="padding:40px 20px">Sayt toʻliq ishlashi uchun brauzeringizda JavaScript yoqilgan boʻlishi kerak.</p></noscript>
+  <main id="main" class="container">
+    <div class="page-head"><h1>Admin panel</h1><p class="muted">Kurslar, buyurtmalar va foydalanuvchilarni boshqarish</p></div>
+    <div class="stats" id="adminStats"></div>
+    <div class="tabs tabs-3" role="tablist" style="margin-top:32px">
+      <button class="tab active" role="tab" data-tab="courses">Kurslar</button>
+      <button class="tab" role="tab" data-tab="orders">Buyurtmalar</button>
+      <button class="tab" role="tab" data-tab="users">Foydalanuvchilar</button>
+    </div>
+    <section id="tab-courses"></section>
+    <section id="tab-orders" class="hidden"></section>
+    <section id="tab-users" class="hidden"></section>
+    <div style="height:40px"></div>
+  </main>
+  <footer id="footer"></footer>
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
