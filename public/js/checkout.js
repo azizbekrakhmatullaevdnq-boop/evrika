@@ -96,7 +96,13 @@
   document.getElementById('applyPromo').addEventListener('click', async () => {
     const code = document.getElementById('promo').value.trim();
     const info = document.getElementById('promoInfo');
-    if (!code) { promo = null; info.textContent = ''; return renderSummary(); }
+    if (!code) {
+      promo = null;
+      info.textContent = 'Avval promokodni kiriting';
+      info.className = 'error-text';
+      document.getElementById('promo').focus();
+      return renderSummary();
+    }
     try {
       promo = await API.post('/api/promo/check', { courseId: course.id, code });
       info.textContent = `Promokod qoʻllandi: −${promo.percent}%`;
@@ -107,6 +113,14 @@
       info.className = 'error-text';
     }
     renderSummary();
+  });
+
+  // Promokod maydonida Enter bosilsa — toʻlov emas, promokod qoʻllanadi
+  document.getElementById('promo').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('applyPromo').click();
+    }
   });
 
   document.getElementById('payForm').addEventListener('submit', async (e) => {

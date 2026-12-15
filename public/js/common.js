@@ -18,7 +18,7 @@ const SITE = {
   name: 'Evrika!',
   phone: '+998 90 123 45 67', // TODO: haqiqiy raqam
   email: 'info@evrika.uz', // TODO: haqiqiy pochta
-  telegram: 'https://t.me/evrika_uz', // TODO: haqiqiy kanal
+  telegram: '', // haqiqiy kanal boʻlsa shu yerga yozing, masalan 'https://t.me/kanal_nomi'
   city: "Toshkent, Oʻzbekiston",
 };
 
@@ -335,7 +335,7 @@ function renderFooter() {
           <h2 class="footer-title">Aloqa</h2>
           <a href="tel:${SITE.phone.replace(/\s/g, '')}">${SITE.phone}</a>
           <a href="mailto:${SITE.email}">${SITE.email}</a>
-          <a href="${SITE.telegram}" target="_blank" rel="noopener">Telegram</a>
+          ${SITE.telegram ? `<a href="${SITE.telegram}" target="_blank" rel="noopener">Telegram</a>` : ''}
           <span class="footer-text">${SITE.city}</span>
         </div>
       </div>

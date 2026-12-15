@@ -32,11 +32,16 @@
       </article>`;
     document.getElementById('printBtn').addEventListener('click', () => window.print());
   } catch (err) {
+    if (err.status === 401) return Auth.require();
+    // Kurs umuman sotib olinmagan boʻlsa — darslarga emas, kurs sahifasiga yoʻnaltiramiz
+    const notOwned = /sotib olinmagan|topilmadi/i.test(err.message);
     page.innerHTML = `
       <div class="empty panel" style="margin:48px 0">
         <h1 class="h2">Sertifikat hali tayyor emas</h1>
         <p class="muted">${escapeHtml(err.message)}</p>
-        <a class="btn btn-primary" href="/learn.html?course=${encodeURIComponent(courseId)}">Darslarni davom ettirish</a>
+        ${notOwned
+          ? `<a class="btn btn-primary" href="/course.html?id=${encodeURIComponent(courseId)}">Kurs sahifasiga oʻtish</a>`
+          : `<a class="btn btn-primary" href="/learn.html?course=${encodeURIComponent(courseId)}">Darslarni davom ettirish</a>`}
       </div>`;
   }
 })();
