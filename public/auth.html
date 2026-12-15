@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kirish — Evrika!</title>
+  <meta name="description" content="Evrika! — zamonaviy kasblarni onlayn o'rganing">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="header"></header>
+  <main class="container">
+    <div class="auth-wrap panel">
+      <div class="tabs">
+        <button class="tab active" data-mode="login">Kirish</button>
+        <button class="tab" data-mode="register">Ro'yxatdan o'tish</button>
+      </div>
+      <h2 id="authTitle">Xush kelibsiz!</h2>
+      <p class="muted" id="authSubtitle">Kurslaringizni davom ettirish uchun tizimga kiring</p>
+      <form id="authForm" novalidate>
+        <div class="field hidden" id="nameField">
+          <label for="name">Ismingiz</label>
+          <input class="input" id="name" name="name" autocomplete="name" placeholder="Azizbek">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="siz@example.com">
+        </div>
+        <div class="field">
+          <label for="password">Parol</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" placeholder="Kamida 6 ta belgi">
+        </div>
+        <p class="form-error" id="formError"></p>
+        <button class="btn btn-primary btn-block btn-lg" type="submit" id="submitBtn">Kirish</button>
+      </form>
+    </div>
+  </main>
+  <footer id="footer"></footer>
+  <script src="js/common.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

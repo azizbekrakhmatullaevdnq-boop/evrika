@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kurslar katalogi — Evrika!</title>
+  <meta name="description" content="Evrika! — zamonaviy kasblarni onlayn o'rganing">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="header"></header>
+  <main class="container">
+    <div class="page-head">
+      <h1>Kurslar katalogi</h1>
+      <p class="muted">Kasbingizni tanlang va bugun o'qishni boshlang</p>
+      <div class="chips" id="categoryChips"></div>
+      <!-- Filtrlar: har o'zgarishda catalog.js API'ga yangi so'rov yuboradi -->
+      <div class="filters">
+        <input class="input" type="search" id="search" placeholder="Kurs nomi bo'yicha qidirish..." aria-label="Qidirish">
+        <select class="input" id="level" aria-label="Daraja">
+          <option value="">Barcha darajalar</option>
+          <option value="Boshlang'ich">Boshlang'ich</option>
+          <option value="O'rta">O'rta</option>
+        </select>
+        <select class="input" id="sort" aria-label="Saralash">
+          <option value="popular">Avval mashhurlari</option>
+          <option value="rating">Reyting bo'yicha</option>
+          <option value="price-asc">Avval arzonlari</option>
+          <option value="price-desc">Avval qimmatlari</option>
+        </select>
+      </div>
+    </div>
+    <p class="results-info" id="resultsInfo"></p>
+    <div class="grid-courses" id="courses"></div>
+    <div class="empty hidden" id="empty">
+      <div class="empty-icon">🔍</div>
+      <h3>Hech narsa topilmadi</h3>
+      <p class="muted">Boshqa so'z bilan qidirib ko'ring yoki filtrlarni tozalang.</p>
+      <button class="btn btn-outline" id="resetFilters">Filtrlarni tozalash</button>
+    </div>
+    <div style="height:40px"></div>
+  </main>
+  <footer id="footer"></footer>
+  <script src="js/common.js"></script>
+  <script src="js/catalog.js"></script>
+</body>
+</html>
