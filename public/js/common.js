@@ -1,34 +1,53 @@
 /*
  * common.js — barcha sahifalarda ishlatiladigan umumiy kod.
- * Har bir HTML sahifa avval shu faylni, keyin o'zining JS faylini ulaydi.
+ * Har bir HTML sahifa avval shu faylni, keyin oʻzining JS faylini ulaydi.
  *
  * Ichida:
- *   API      — backend bilan gaplashish (fetch)
- *   Auth     — login holatini saqlash (localStorage)
- *   Yordamchi funksiyalar — narx formati, XSS himoyasi, URL parametrlari
- *   Header / Footer — har sahifaga bir xil menyu va pastki qism chizish
- *   courseCard() — kurs kartochkasi HTML'i
+ *   SITE     — sayt sozlamalari (kontaktlar) bir joyda
+ *   API      — backend bilan gaplashish (fetch) + server "uygʻonishi" haqida xabar
+ *   Auth     — kim kirganini bilish (sessiya httpOnly cookieʼda, bu yerda faqat ism va rol)
+ *   icon()   — SVG ikonkalar (emoji oʻrniga)
+ *   Yordamchi funksiyalar — narx, sana, XSS himoyasi, URL parametrlari
+ *   Header / Footer, courseCard()
  */
 
 // ---------------------------------------------------------------------------
-// API — serverga so'rov yuborish uchun bitta funksiya
+// Sayt sozlamalari — kontaktlarni faqat shu yerda oʻzgartirish kifoya
+// ---------------------------------------------------------------------------
+const SITE = {
+  name: 'Evrika!',
+  phone: '+998 90 123 45 67', // TODO: haqiqiy raqam
+  email: 'info@evrika.uz', // TODO: haqiqiy pochta
+  telegram: 'https://t.me/evrika_uz', // TODO: haqiqiy kanal
+  city: "Toshkent, Oʻzbekiston",
+};
+
+// ---------------------------------------------------------------------------
+// API — serverga soʻrov yuborish uchun bitta funksiya.
+// Sessiya cookieʼda: brauzer uni oʻzi yuboradi, JavaScript tokenni koʻrmaydi ham.
 // ---------------------------------------------------------------------------
 const API = {
   async request(url, { method = 'GET', body } = {}) {
-    const headers = { 'Content-Type': 'application/json' };
-    const token = Auth.token();
-    // Login qilingan bo'lsa, tokenni sarlavhada yuboramiz — server bizni shu orqali taniydi
-    if (token) headers.Authorization = 'Bearer ' + token;
-
-    const res = await fetch(url, {
-      method,
-      headers,
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    // Renderʼning bepul serveri "uxlab" qolsa, birinchi javob 30–60 soniya kelmasligi mumkin.
+    // 2.5 soniyadan oshsa, foydalanuvchiga nima boʻlayotganini aytamiz.
+    const slowTimer = setTimeout(() => Banner.show("Server uygʻonmoqda, bu 1 daqiqagacha choʻzilishi mumkin..."), 2500);
+    let res;
+    try {
+      res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      throw new Error("Internet aloqasini tekshiring");
+    } finally {
+      clearTimeout(slowTimer);
+      Banner.hide();
+    }
     const data = await res.json().catch(() => ({}));
 
-    // Token eskirgan bo'lsa (masalan, server qayta ishga tushgan) — chiqib ketamiz
-    if (res.status === 401 && token) Auth.clear();
+    // Sessiya tugagan boʻlsa (yoki server qayta ishga tushgan boʻlsa) — mahalliy maʼlumotni tozalaymiz
+    if (res.status === 401) Auth.clear();
 
     if (!res.ok) {
       const error = new Error(data.error || 'Server xatosi');
@@ -39,65 +58,113 @@ const API = {
   },
   get(url) { return this.request(url); },
   post(url, body) { return this.request(url, { method: 'POST', body: body || {} }); },
+  patch(url, body) { return this.request(url, { method: 'PATCH', body: body || {} }); },
+};
+
+// Sahifa tepasidagi ingichka xabar tasmasi
+const Banner = {
+  show(text) {
+    let el = document.getElementById('banner');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'banner';
+      el.className = 'banner';
+      el.setAttribute('role', 'status');
+      document.body.prepend(el);
+    }
+    el.textContent = text;
+    el.classList.add('show');
+  },
+  hide() {
+    const el = document.getElementById('banner');
+    if (el) el.classList.remove('show');
+  },
 };
 
 // ---------------------------------------------------------------------------
-// Auth — token va foydalanuvchi ma'lumotini brauzer xotirasida (localStorage) saqlaymiz.
-// Sahifa yangilansa ham foydalanuvchi tizimda qoladi.
+// Auth — localStorageʼda endi token YOʻQ (u httpOnly cookieʼda).
+// Bu yerda faqat header chizish uchun ism va rol saqlanadi. Haqiqiy tekshiruv serverda.
 // ---------------------------------------------------------------------------
 const Auth = {
-  token() { return localStorage.getItem('token'); },
   user() {
     try { return JSON.parse(localStorage.getItem('user')); } catch { return null; }
   },
-  save(token, user) {
-    localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify(user));
-  },
-  clear() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-  },
-  isLoggedIn() { return Boolean(this.token()); },
-  // Faqat login qilganlar uchun sahifalarda chaqiriladi.
-  // Login qilinmagan bo'lsa — login sahifasiga yuboradi va keyin shu yerga qaytaradi (?next=)
+  save(user) { localStorage.setItem('user', JSON.stringify(user)); },
+  clear() { localStorage.removeItem('user'); },
+  isLoggedIn() { return Boolean(this.user()); },
+  isAdmin() { return this.user()?.role === 'admin'; },
+  // Faqat login qilganlar uchun sahifalarda chaqiriladi
   require() {
     if (!this.isLoggedIn()) {
       const next = encodeURIComponent(location.pathname + location.search);
-      location.href = `auth.html?next=${next}`;
+      location.href = `/auth.html?next=${next}`;
       return false;
     }
     return true;
   },
+  // Serverdan joriy holatni olib, mahalliy nusxani yangilaydi (masalan, ism oʻzgargan boʻlsa)
+  async refresh() {
+    if (!this.isLoggedIn()) return;
+    try {
+      const { user } = await API.get('/api/auth/me');
+      this.save(user);
+    } catch {
+      this.clear();
+    }
+    renderHeader();
+  },
   async logout() {
     try { await API.post('/api/auth/logout'); } catch {}
     this.clear();
-    location.href = 'index.html';
+    location.href = '/';
   },
 };
 
 // ---------------------------------------------------------------------------
+// SVG ikonkalar — emoji oʻrniga. Har qanday qurilmada bir xil koʻrinadi.
+// ---------------------------------------------------------------------------
+const ICONS = {
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',
+  level: '<path d="M4 20V14M10 20V9M16 20V4"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  check: '<path d="m5 12 5 5L20 7"/>',
+  play: '<path d="M8 5v14l11-7z"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+  award: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
+  task: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+};
+function icon(name, cls = '') {
+  return `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
+}
+
+// ---------------------------------------------------------------------------
 // Yordamchi funksiyalar
 // ---------------------------------------------------------------------------
-
-// 1490000 -> "1 490 000 so'm"
 function formatPrice(n) {
-  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " so'm";
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " soʻm";
 }
 
 function formatDate(iso) {
-  return new Date(iso).toLocaleDateString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  if (!iso) return '—';
+  const d = new Date(iso);
+  const pad = (x) => String(x).padStart(2, '0');
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
 }
 
-// XSS himoyasi: foydalanuvchi kiritgan matnni HTML ichiga qo'yishdan oldin "zararsizlantiramiz".
-// Masalan, ism o'rniga <script> yozilsa, u kod sifatida ishlamaydi, oddiy matn bo'lib ko'rinadi.
+// XSS himoyasi: foydalanuvchi kiritgan matnni HTML ichiga qoʻyishdan oldin "zararsizlantiramiz"
 function escapeHtml(str) {
   return String(str ?? '').replace(/[&<>"']/g, (ch) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[ch]));
 }
 
-// URL'dan parametr olish: course.html?id=3 -> param('id') === "3"
 function param(name) {
   return new URLSearchParams(location.search).get(name);
 }
@@ -106,14 +173,22 @@ function initials(name) {
   return String(name || '?').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 }
 
-const PAY_LABELS = { card: 'Bank kartasi', payme: 'Payme', click: 'Click' };
+function discountPercent(c) {
+  return c.oldPrice && c.oldPrice > c.price ? Math.round((1 - c.price / c.oldPrice) * 100) : 0;
+}
 
-// Kichik bildirishnoma (toast)
+const PAY_LABELS = { card: 'Bank kartasi', payme: 'Payme', click: 'Click' };
+const STATUS_LABELS = {
+  paid: '<span class="badge badge-success">Toʻlangan</span>',
+  pending: '<span class="badge badge-warn">Toʻlov kutilmoqda</span>',
+};
+
 function toast(message) {
   let el = document.querySelector('.toast');
   if (!el) {
     el = document.createElement('div');
     el.className = 'toast';
+    el.setAttribute('role', 'status');
     document.body.appendChild(el);
   }
   el.textContent = message;
@@ -122,69 +197,110 @@ function toast(message) {
   el._timer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
-// Kurs muqovasi: rasm o'rniga gradient + belgi (rasm fayllari kerak emas)
 function coverStyle(course) {
   return `background: linear-gradient(135deg, ${course.colors[0]}, ${course.colors[1]})`;
 }
 
-// Kurs kartochkasi (bosh sahifa va katalogda ishlatiladi)
 function courseCard(c) {
+  const discount = discountPercent(c);
   return `
-    <a class="card" href="course.html?id=${c.id}">
+    <a class="card" href="/course.html?id=${c.id}">
       <div class="cover" style="${coverStyle(c)}">
-        <span class="cover-icon">${escapeHtml(c.icon)}</span>
+        <span class="cover-icon" aria-hidden="true">${escapeHtml(c.icon)}</span>
         <span class="badge">${escapeHtml(c.category)}</span>
+        ${discount ? `<span class="badge badge-sale">−${discount}%</span>` : ''}
       </div>
       <div class="card-body">
         <h3>${escapeHtml(c.title)}</h3>
         <p>${escapeHtml(c.short)}</p>
         <div class="meta">
-          <span>⏱ ${escapeHtml(c.duration)}</span>
-          <span>📚 ${c.lessonsCount} dars</span>
-          <span>📈 ${escapeHtml(c.level)}</span>
+          <span>${icon('clock')}${escapeHtml(c.duration)}</span>
+          <span>${icon('book')}${c.lessonsCount} dars</span>
+          <span>${icon('level')}${escapeHtml(c.level)}</span>
         </div>
         <div class="price-row">
           <span class="price">${formatPrice(c.price)}</span>
-          <span class="old-price">${formatPrice(c.oldPrice)}</span>
-          <span class="rating">★ ${c.rating}</span>
+          ${discount ? `<span class="old-price">${formatPrice(c.oldPrice)}</span>` : ''}
+          <span class="rating">${icon('star', 'icon-star')}${c.rating}</span>
         </div>
       </div>
     </a>`;
 }
 
 // ---------------------------------------------------------------------------
-// Header va Footer — har bir sahifada <header id="header"> va <footer id="footer">
-// bo'sh turadi, bu kod ularni to'ldiradi. Shunda menyuni bir joyda o'zgartirish kifoya.
+// Header va Footer. Linklar "/" bilan boshlanadi (absolyut) — shunda istalgan
+// manzilda (masalan, 404 sahifada /a/b/c) ham toʻgʻri ishlaydi.
 // ---------------------------------------------------------------------------
 function renderHeader() {
   const el = document.getElementById('header');
   if (!el) return;
   const user = Auth.user();
   const page = location.pathname.split('/').pop() || 'index.html';
-  const active = (p) => (page === p ? 'active' : '');
+  const current = (p) => (page === p ? 'aria-current="page"' : '');
 
   const actions = user
-    ? `<a class="btn btn-outline" href="my-courses.html">Mening kurslarim</a>
-       <span class="user-chip"><span class="avatar">${escapeHtml(initials(user.name))}</span></span>
-       <button class="btn btn-ghost" id="logoutBtn">Chiqish</button>`
-    : `<a class="btn btn-ghost" href="auth.html">Kirish</a>
-       <a class="btn btn-primary" href="auth.html?mode=register">Ro'yxatdan o'tish</a>`;
+    ? `<a class="btn btn-outline" href="/my-courses.html">Mening kurslarim</a>
+       <div class="dropdown">
+         <button class="user-chip" id="userMenuBtn" aria-haspopup="true" aria-expanded="false">
+           <span class="avatar">${escapeHtml(initials(user.name))}</span>
+           <span class="user-name">${escapeHtml(user.name)}</span>${icon('chevron')}
+         </button>
+         <div class="dropdown-menu" id="userMenu" role="menu">
+           <div class="dropdown-head"><b>${escapeHtml(user.name)}</b><small>${escapeHtml(user.email)}</small></div>
+           <a role="menuitem" href="/my-courses.html">Mening kurslarim</a>
+           <a role="menuitem" href="/my-courses.html?tab=orders">Xaridlar tarixi</a>
+           <a role="menuitem" href="/my-courses.html?tab=settings">Profil sozlamalari</a>
+           ${user.role === 'admin' ? '<a role="menuitem" href="/admin.html">Admin panel</a>' : ''}
+           <button role="menuitem" id="logoutBtn">Chiqish</button>
+         </div>
+       </div>`
+    : `<a class="btn btn-ghost" href="/auth.html">Kirish</a>
+       <a class="btn btn-primary" href="/auth.html?mode=register">Roʻyxatdan oʻtish</a>`;
 
   el.className = 'header';
   el.innerHTML = `
+    <a class="skip-link" href="#main">Asosiy kontentga oʻtish</a>
     <div class="container header-inner">
-      <a href="index.html" class="logo"><span class="logo-mark">E</span>Evrika!</a>
-      <nav class="nav">
-        <a href="catalog.html" class="${active('catalog.html')}">Kurslar</a>
-        <a href="index.html#how">Qanday o'qiysiz</a>
-        <a href="index.html#about">Biz haqimizda</a>
-        <a href="index.html#faq">Savollar</a>
-      </nav>
-      <div class="header-actions">${actions}</div>
-      <button class="burger" aria-label="Menyu">☰</button>
+      <a href="/" class="logo" aria-label="Evrika! bosh sahifa"><span class="logo-mark">E</span>Evrika!</a>
+      <button class="burger" aria-label="Menyuni ochish" aria-expanded="false" aria-controls="mainNav">${icon('menu')}</button>
+      <div class="nav-wrap" id="mainNav">
+        <nav class="nav" aria-label="Asosiy menyu">
+          <a href="/catalog.html" ${current('catalog.html')}>Kurslar</a>
+          <a href="/#how">Qanday oʻqiysiz</a>
+          <a href="/#about">Biz haqimizda</a>
+          <a href="/#faq">Savollar</a>
+        </nav>
+        <div class="header-actions">${actions}</div>
+      </div>
     </div>`;
 
-  el.querySelector('.burger').addEventListener('click', () => el.classList.toggle('open'));
+  // Mobil menyu: ochish/yopish, link bosilganda va Esc bosilganda yopiladi
+  const burger = el.querySelector('.burger');
+  const setOpen = (open) => {
+    el.classList.toggle('open', open);
+    document.body.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Menyuni yopish' : 'Menyuni ochish');
+    burger.innerHTML = icon(open ? 'close' : 'menu');
+  };
+  burger.addEventListener('click', () => setOpen(!el.classList.contains('open')));
+  el.querySelectorAll('.nav-wrap a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+
+  // Profil menyusi (dropdown)
+  const menuBtn = el.querySelector('#userMenuBtn');
+  const menu = el.querySelector('#userMenu');
+  if (menuBtn) {
+    const setMenu = (open) => {
+      menu.classList.toggle('show', open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+    };
+    menuBtn.addEventListener('click', (e) => { e.stopPropagation(); setMenu(!menu.classList.contains('show')); });
+    document.addEventListener('click', (e) => { if (!menu.contains(e.target)) setMenu(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setMenu(false); setOpen(false); } });
+  } else {
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  }
+
   const logoutBtn = el.querySelector('#logoutBtn');
   if (logoutBtn) logoutBtn.addEventListener('click', () => Auth.logout());
 }
@@ -197,35 +313,38 @@ function renderFooter() {
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a href="index.html" class="logo"><span class="logo-mark">E</span>Evrika!</a>
-          <p>Zamonaviy kasblarni onlayn o'rganish platformasi. O'quv loyihasi.</p>
+          <a href="/" class="logo"><span class="logo-mark">E</span>Evrika!</a>
+          <p>Zamonaviy kasblarni onlayn oʻrganish platformasi.</p>
         </div>
         <div>
-          <h4>Yo'nalishlar</h4>
-          <a href="catalog.html?category=Dasturlash">Dasturlash</a>
-          <a href="catalog.html?category=Dizayn">Dizayn</a>
-          <a href="catalog.html?category=Marketing">Marketing</a>
-          <a href="catalog.html?category=Analitika">Analitika</a>
+          <h2 class="footer-title">Yoʻnalishlar</h2>
+          <a href="/catalog.html?category=Dasturlash">Dasturlash</a>
+          <a href="/catalog.html?category=Dizayn">Dizayn</a>
+          <a href="/catalog.html?category=Marketing">Marketing</a>
+          <a href="/catalog.html?category=Analitika">Analitika</a>
         </div>
         <div>
-          <h4>Platforma</h4>
-          <a href="catalog.html">Barcha kurslar</a>
-          <a href="my-courses.html">Mening kurslarim</a>
-          <a href="index.html#faq">Savollar</a>
+          <h2 class="footer-title">Platforma</h2>
+          <a href="/catalog.html">Barcha kurslar</a>
+          <a href="/my-courses.html">Mening kurslarim</a>
+          <a href="/#faq">Savollar</a>
+          <a href="/oferta.html">Ommaviy oferta</a>
+          <a href="/privacy.html">Maxfiylik siyosati</a>
         </div>
         <div>
-          <h4>Aloqa</h4>
-          <a href="tel:+998901234567">+998 90 123 45 67</a>
-          <a href="mailto:info@evrika.uz">info@evrika.uz</a>
-          <a href="index.html#about">Toshkent, O'zbekiston</a>
+          <h2 class="footer-title">Aloqa</h2>
+          <a href="tel:${SITE.phone.replace(/\s/g, '')}">${SITE.phone}</a>
+          <a href="mailto:${SITE.email}">${SITE.email}</a>
+          <a href="${SITE.telegram}" target="_blank" rel="noopener">Telegram</a>
+          <span class="footer-text">${SITE.city}</span>
         </div>
       </div>
-      <div class="footer-bottom">© ${new Date().getFullYear()} Evrika!. Web Programming fani bo'yicha loyiha.</div>
+      <div class="footer-bottom">© ${new Date().getFullYear()} Evrika!. Web Programming fani boʻyicha oʻquv loyihasi.</div>
     </div>`;
 }
 
-// Sahifa yuklanganda header va footer chiziladi
 document.addEventListener('DOMContentLoaded', () => {
   renderHeader();
   renderFooter();
+  Auth.refresh(); // fonda sessiyani tekshiramiz
 });

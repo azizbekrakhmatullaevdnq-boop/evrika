@@ -1,22 +1,28 @@
 /*
- * home.js — bosh sahifa.
- * Serverdan kurslarni olib, eng mashhur 3 tasini va kategoriya tugmalarini chizadi.
+ * home.js — bosh sahifa: raqamlar, kategoriyalar va eng mashhur 3 ta kurs.
+ * Uch soʻrov bir vaqtda (parallel) yuboriladi — Promise.all ularni birga kutadi.
  */
 (async function initHome() {
   const grid = document.getElementById('popularCourses');
   try {
-    // API kurslarni mashhurlik bo'yicha saralangan holda qaytaradi
-    const courses = await API.get('/api/courses?sort=popular');
+    const [courses, categories, stats] = await Promise.all([
+      API.get('/api/courses?sort=popular'),
+      API.get('/api/categories'),
+      API.get('/api/stats'),
+    ]);
 
     grid.innerHTML = courses.slice(0, 3).map(courseCard).join('');
-    document.getElementById('statCourses').textContent = courses.length;
+    grid.removeAttribute('aria-busy');
 
-    // Takrorlanmaydigan kategoriyalar ro'yxati (Set — faqat unikal qiymatlar saqlaydi)
-    const categories = [...new Set(courses.map((c) => c.category))];
+    // Raqamlar endi qoʻlda yozilmaydi — serverdagi maʼlumotdan hisoblanadi
+    document.getElementById('statStudents').textContent = stats.students.toLocaleString('ru-RU').replace(/,/g, ' ') + '+';
+    document.getElementById('statCourses').textContent = stats.courses;
+    document.getElementById('statRating').innerHTML = `${stats.rating} ${icon('star', 'icon-star')}`;
+
     document.getElementById('heroCategories').innerHTML = categories
-      .map((cat) => `<a class="chip" href="catalog.html?category=${encodeURIComponent(cat)}">${escapeHtml(cat)}</a>`)
+      .map((cat) => `<a class="chip" href="/catalog.html?category=${encodeURIComponent(cat)}">${escapeHtml(cat)}</a>`)
       .join('');
   } catch (err) {
-    grid.innerHTML = `<p class="muted">Kurslarni yuklab bo'lmadi: ${escapeHtml(err.message)}</p>`;
+    grid.innerHTML = `<p class="muted">Kurslarni yuklab boʻlmadi: ${escapeHtml(err.message)}</p>`;
   }
 })();

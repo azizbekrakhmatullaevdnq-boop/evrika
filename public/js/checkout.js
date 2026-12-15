@@ -1,96 +1,157 @@
 /*
- * checkout.js — to'lov sahifasi (checkout.html?id=3).
+ * checkout.js — toʻlov sahifasi (checkout.html?id=3).
  *
- * DEMO TO'LOV: haqiqiy pul yechilmaydi. "To'lash" bosilganda serverga
- * POST /api/purchases yuboriladi va server xaridni darhol "to'langan" deb saqlaydi.
- * Haqiqiy to'lov tizimi qanday ulanishi server.js ichida izohlab yozilgan.
+ * Oqim (haqiqiy onlayn toʻlovga oʻxshab):
+ *   1) promokod (ixtiyoriy) — /api/promo/check yangi narxni qaytaradi;
+ *   2) "Toʻlash" — /api/orders buyurtmani "toʻlov kutilmoqda" holatida yaratadi;
+ *   3) demo-shlyuz — /api/orders/:id/pay buyurtmani "toʻlangan" qiladi.
+ * Haqiqiy toʻlov tizimi ulanganda 3-qadam oʻrniga foydalanuvchi Payme/Click sahifasiga oʻtadi.
  */
 (async function initCheckout() {
-  if (!Auth.require()) return; // login qilinmagan bo'lsa — login sahifasiga
+  if (!Auth.require()) return;
 
-  const page = document.getElementById('checkoutPage');
+  const page = document.getElementById('main');
   const id = param('id');
 
   let course;
   try {
     course = await API.get(`/api/courses/${encodeURIComponent(id)}`);
     const mine = await API.get('/api/my-courses');
-    if (mine.some((m) => m.course.id === course.id)) {
-      return renderSuccess(course, true); // allaqachon sotib olingan
-    }
+    if (mine.some((m) => m.course.id === course.id)) return renderSuccess(true);
   } catch (err) {
-    page.innerHTML = `<div class="container empty"><h2>Xatolik</h2><p class="muted">${escapeHtml(err.message)}</p>
-      <a class="btn btn-primary" href="catalog.html">Katalogga</a></div>`;
+    if (err.status === 401) return Auth.require();
+    page.innerHTML = `<div class="container empty"><h1 class="h2">Xatolik</h1><p class="muted">${escapeHtml(err.message)}</p>
+      <a class="btn btn-primary" href="/catalog.html">Katalogga</a></div>`;
     return;
   }
 
-  document.title = `To'lov: ${course.title} — Evrika!`;
+  document.title = `Toʻlov: ${course.title} — Evrika!`;
   const user = Auth.user();
+  let promo = null; // { code, percent, amount }
+  const total = () => (promo ? promo.amount : course.price);
 
   page.innerHTML = `
     <div class="container checkout">
       <div class="panel">
-        <h1 style="font-size:2rem">Buyurtmani rasmiylashtirish</h1>
+        <h1 class="h2">Buyurtmani rasmiylashtirish</h1>
         <p class="muted">Xaridor: <b>${escapeHtml(user.name)}</b> · ${escapeHtml(user.email)}</p>
 
-        <h3 style="margin-top:24px">To'lov usuli</h3>
-        <form id="payForm">
-          <div class="pay-methods">
+        <form id="payForm" novalidate>
+          <fieldset class="pay-methods">
+            <legend class="h3">Toʻlov usuli</legend>
             <label class="pay-option"><input type="radio" name="method" value="card" checked>
-              <span class="pay-logo" style="background:#14131a">💳</span><div><b>Bank kartasi</b><br><span class="muted">Uzcard, Humo, Visa</span></div></label>
+              <span class="pay-logo" style="background:#14131a">${icon('card')}</span><span><b>Bank kartasi</b><br><span class="muted">Uzcard, Humo, Visa</span></span></label>
             <label class="pay-option"><input type="radio" name="method" value="payme">
-              <span class="pay-logo" style="background:#00a5b5">P</span><div><b>Payme</b><br><span class="muted">Ilova orqali to'lov</span></div></label>
+              <span class="pay-logo" style="background:#00a5b5">P</span><span><b>Payme</b><br><span class="muted">Ilova orqali toʻlov</span></span></label>
             <label class="pay-option"><input type="radio" name="method" value="click">
-              <span class="pay-logo" style="background:#0066ff">C</span><div><b>Click</b><br><span class="muted">Ilova orqali to'lov</span></div></label>
+              <span class="pay-logo" style="background:#0066ff">C</span><span><b>Click</b><br><span class="muted">Ilova orqali toʻlov</span></span></label>
+          </fieldset>
+
+          <div class="field">
+            <label for="promo">Promokod</label>
+            <div class="input-group">
+              <input class="input" id="promo" placeholder="Masalan, EVRIKA10" maxlength="20" autocomplete="off">
+              <button class="btn btn-outline" type="button" id="applyPromo">Qoʻllash</button>
+            </div>
+            <small class="muted" id="promoInfo" aria-live="polite"></small>
           </div>
-          <div class="demo-note">⚠️ <b>Demo rejim.</b> Bu o'quv loyihasi: haqiqiy pul yechilmaydi va karta ma'lumotlari so'ralmaydi.</div>
-          <p class="form-error" id="payError" style="margin-top:12px"></p>
-          <button class="btn btn-primary btn-lg btn-block" type="submit" id="payBtn">${formatPrice(course.price)} to'lash</button>
+
+          <label class="checkbox">
+            <input type="checkbox" id="acceptTerms">
+            <span><a href="/oferta.html" target="_blank">Ommaviy oferta</a> shartlariga roziman</span>
+          </label>
+
+          <div class="demo-note">${icon('lock')} <b>Demo rejim.</b> Bu oʻquv loyihasi: haqiqiy pul yechilmaydi va karta maʼlumotlari soʻralmaydi.</div>
+          <p class="form-error" id="payError" role="alert" style="margin-top:12px"></p>
+          <button class="btn btn-primary btn-lg btn-block" type="submit" id="payBtn"></button>
         </form>
       </div>
 
-      <aside class="panel">
+      <aside class="panel" aria-label="Buyurtma tarkibi">
         <div class="cover" style="${coverStyle(course)};border-radius:12px;height:120px">
-          <span class="cover-icon">${escapeHtml(course.icon)}</span><span class="badge">${escapeHtml(course.category)}</span>
+          <span class="cover-icon" aria-hidden="true">${escapeHtml(course.icon)}</span><span class="badge">${escapeHtml(course.category)}</span>
         </div>
-        <h3 style="margin:16px 0">${escapeHtml(course.title)}</h3>
-        <div class="summary-row"><span class="muted">Kurs narxi</span><span>${formatPrice(course.oldPrice)}</span></div>
-        <div class="summary-row"><span class="muted">Chegirma</span><span class="discount">−${formatPrice(course.oldPrice - course.price)}</span></div>
-        <div class="summary-row summary-total"><span>Jami</span><span>${formatPrice(course.price)}</span></div>
+        <h2 class="h3" style="margin:16px 0">${escapeHtml(course.title)}</h2>
+        <div id="summary"></div>
       </aside>
     </div>`;
 
-  const form = document.getElementById('payForm');
   const payBtn = document.getElementById('payBtn');
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const method = form.elements.method.value; // tanlangan radio tugma qiymati
-    payBtn.disabled = true;
-    payBtn.textContent = "To'lov amalga oshirilmoqda...";
+  function renderSummary() {
+    const rows = [];
+    if (course.oldPrice && course.oldPrice > course.price) {
+      rows.push(['Kurs narxi', formatPrice(course.oldPrice)]);
+      rows.push(['Chegirma', `<span class="discount">−${formatPrice(course.oldPrice - course.price)}</span>`]);
+    } else {
+      rows.push(['Kurs narxi', formatPrice(course.price)]);
+    }
+    if (promo) rows.push([`Promokod ${escapeHtml(promo.code)} (−${promo.percent}%)`, `<span class="discount">−${formatPrice(course.price - promo.amount)}</span>`]);
+    document.getElementById('summary').innerHTML =
+      rows.map(([a, b]) => `<div class="summary-row"><span class="muted">${a}</span><span>${b}</span></div>`).join('') +
+      `<div class="summary-row summary-total"><span>Jami</span><span>${formatPrice(total())}</span></div>`;
+    payBtn.textContent = `${formatPrice(total())} toʻlash`;
+  }
 
-    // To'lov tizimi bilan bog'lanish taassurotini berish uchun qisqa kutish (demo)
-    await new Promise((resolve) => setTimeout(resolve, 1200));
+  document.getElementById('applyPromo').addEventListener('click', async () => {
+    const code = document.getElementById('promo').value.trim();
+    const info = document.getElementById('promoInfo');
+    if (!code) { promo = null; info.textContent = ''; return renderSummary(); }
+    try {
+      promo = await API.post('/api/promo/check', { courseId: course.id, code });
+      info.textContent = `Promokod qoʻllandi: −${promo.percent}%`;
+      info.className = 'success-text';
+    } catch (err) {
+      promo = null;
+      info.textContent = err.message;
+      info.className = 'error-text';
+    }
+    renderSummary();
+  });
+
+  document.getElementById('payForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errorEl = document.getElementById('payError');
+    if (!document.getElementById('acceptTerms').checked) {
+      errorEl.textContent = 'Oferta shartlariga rozilik bering';
+      return;
+    }
+    errorEl.textContent = '';
+    payBtn.disabled = true;
+    payBtn.textContent = "Toʻlov amalga oshirilmoqda...";
 
     try {
-      await API.post('/api/purchases', { courseId: course.id, method });
-      renderSuccess(course, false);
+      // 1) buyurtma yaratiladi ("toʻlov kutilmoqda")
+      const { order } = await API.post('/api/orders', {
+        courseId: course.id,
+        method: e.target.elements.method.value,
+        promoCode: promo ? promo.code : undefined,
+        acceptTerms: true,
+      });
+      // 2) toʻlov tizimi bilan ulanish taqlidi
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      // 3) demo-shlyuz toʻlovni tasdiqlaydi
+      await API.post(`/api/orders/${order.id}/pay`);
+      renderSuccess(false, order);
     } catch (err) {
-      document.getElementById('payError').textContent = err.message;
+      errorEl.textContent = err.message;
       payBtn.disabled = false;
-      payBtn.textContent = `${formatPrice(course.price)} to'lash`;
+      renderSummary();
     }
   });
 
-  function renderSuccess(c, already) {
+  renderSummary();
+
+  function renderSuccess(already, order) {
     page.innerHTML = `
       <div class="container success-box panel">
-        <div class="success-icon">✓</div>
-        <h1 style="font-size:2rem">${already ? 'Bu kurs sizda bor' : "To'lov muvaffaqiyatli!"}</h1>
-        <p class="muted">"${escapeHtml(c.title)}" kursi shaxsiy kabinetingizga qo'shildi. Birinchi darsdan boshlashingiz mumkin.</p>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px">
-          <a class="btn btn-primary btn-lg" href="learn.html?course=${c.id}">Kursni boshlash</a>
-          <a class="btn btn-outline btn-lg" href="my-courses.html">Mening kurslarim</a>
+        <div class="success-icon">${icon('check')}</div>
+        <h1 class="h2">${already ? 'Bu kurs sizda bor' : "Toʻlov muvaffaqiyatli!"}</h1>
+        ${order ? `<p class="muted">Buyurtma raqami: <b>${escapeHtml(order.id)}</b> · ${formatPrice(order.amount)}</p>` : ''}
+        <p class="muted">"${escapeHtml(course.title)}" kursi shaxsiy kabinetingizda. Birinchi darsdan boshlashingiz mumkin.</p>
+        <div class="actions-row">
+          <a class="btn btn-primary btn-lg" href="/learn.html?course=${course.id}">Kursni boshlash</a>
+          <a class="btn btn-outline btn-lg" href="/my-courses.html">Mening kurslarim</a>
         </div>
       </div>`;
   }

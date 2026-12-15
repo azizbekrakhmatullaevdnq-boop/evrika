@@ -2,8 +2,8 @@
  * catalog.js — katalog sahifasi: qidiruv, filtr va saralash.
  *
  * Ishlash tartibi:
- *   1) URL'dagi parametrlar (?q=...&category=...) o'qiladi — bosh sahifadan kelgan qidiruv shu orqali ishlaydi;
- *   2) Har safar filtr o'zgarsa, load() serverga yangi so'rov yuboradi: /api/courses?q=..&category=..;
+ *   1) URLʼdagi parametrlar (?q=...&category=...) oʻqiladi — bosh sahifadan kelgan qidiruv shu orqali ishlaydi;
+ *   2) Har safar filtr oʻzgarsa, load() serverga yangi soʻrov yuboradi: /api/courses?q=..&category=..;
  *   3) URL ham yangilanadi, shunda sahifani yangilasangiz yoki linkni ulashsangiz filtrlar saqlanadi.
  */
 
@@ -24,21 +24,20 @@ const els = {
   empty: document.getElementById('empty'),
 };
 
-// Inputlarga boshlang'ich qiymatlarni qo'yamiz
 els.search.value = state.q;
 els.level.value = state.level;
 els.sort.value = state.sort;
 
-const CATEGORIES = ['Dasturlash', 'Dizayn', 'Marketing', 'Analitika', 'AI'];
+// Kategoriyalar serverdan olinadi (/api/categories) — yangi kategoriya qoʻshilsa, oʻzi chiqadi
+let categories = [];
 
 function renderChips() {
-  const all = [''].concat(CATEGORIES);
-  els.chips.innerHTML = all
-    .map((cat) => `<button class="chip ${state.category === cat ? 'active' : ''}" data-cat="${escapeHtml(cat)}">${cat || 'Barchasi'}</button>`)
+  els.chips.innerHTML = [''].concat(categories)
+    .map((cat) => `<button class="chip ${state.category === cat ? 'active' : ''}" aria-pressed="${state.category === cat}" data-cat="${escapeHtml(cat)}">${cat ? escapeHtml(cat) : 'Barchasi'}</button>`)
     .join('');
 }
 
-// Holatni URL'ga yozish (sahifa qayta yuklanmaydi — history.replaceState)
+// Holatni URLʼga yozish (sahifa qayta yuklanmaydi — history.replaceState)
 function syncUrl() {
   const params = new URLSearchParams();
   Object.entries(state).forEach(([key, value]) => {
@@ -51,11 +50,11 @@ function syncUrl() {
 async function load() {
   syncUrl();
   renderChips();
+  els.grid.setAttribute('aria-busy', 'true');
   els.grid.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
 
-  const params = new URLSearchParams(state).toString();
   try {
-    const courses = await API.get(`/api/courses?${params}`);
+    const courses = await API.get(`/api/courses?${new URLSearchParams(state)}`);
     els.grid.innerHTML = courses.map(courseCard).join('');
     els.info.textContent = `${courses.length} ta kurs topildi`;
     els.empty.classList.toggle('hidden', courses.length > 0);
@@ -63,10 +62,10 @@ async function load() {
     els.grid.innerHTML = '';
     els.info.textContent = 'Xatolik: ' + err.message;
   }
+  els.grid.removeAttribute('aria-busy');
 }
 
-// Debounce — har bir harf bosilganda emas, foydalanuvchi yozishni to'xtatgandan 300ms keyin qidiradi.
-// Bu serverga ortiqcha so'rov yubormaslik uchun.
+// Debounce — foydalanuvchi yozishni toʻxtatgandan 300ms keyin qidiradi (ortiqcha soʻrov yubormaslik uchun)
 let searchTimer;
 els.search.addEventListener('input', () => {
   clearTimeout(searchTimer);
@@ -79,7 +78,7 @@ els.search.addEventListener('input', () => {
 els.level.addEventListener('change', () => { state.level = els.level.value; load(); });
 els.sort.addEventListener('change', () => { state.sort = els.sort.value; load(); });
 
-// Event delegation: har bir chipga alohida emas, ularning ota-elementiga bitta listener
+// Event delegation: har bir chipga emas, ularning ota-elementiga bitta listener
 els.chips.addEventListener('click', (e) => {
   const chip = e.target.closest('.chip');
   if (!chip) return;
@@ -95,4 +94,7 @@ document.getElementById('resetFilters').addEventListener('click', () => {
   load();
 });
 
-load();
+API.get('/api/categories')
+  .then((list) => { categories = list; })
+  .catch(() => {})
+  .finally(load);

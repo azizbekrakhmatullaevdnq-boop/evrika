@@ -1,30 +1,39 @@
 /*
- * auth.js — kirish va ro'yxatdan o'tish (bitta sahifada ikkita rejim).
+ * auth.js — kirish va roʻyxatdan oʻtish (bitta sahifada ikkita rejim).
  *
- * auth.html?mode=register  — ro'yxatdan o'tish rejimida ochiladi
- * auth.html?next=checkout.html%3Fid%3D2 — muvaffaqiyatli kirgandan keyin shu sahifaga qaytaradi
+ * auth.html?mode=register  — roʻyxatdan oʻtish rejimida ochiladi
+ * auth.html?next=/checkout.html?id=2 — muvaffaqiyatli kirgandan keyin shu sahifaga qaytaradi
  */
 
 let mode = param('mode') === 'register' ? 'register' : 'login';
-const next = param('next') || 'my-courses.html';
+
+// Xavfsizlik: "next" faqat saytimiz ichidagi yoʻl boʻlishi mumkin ("/" bilan boshlanadi, "//" emas).
+// Aks holda kimdir auth.html?next=https://yolgʻon-sayt.uz linkini tarqatib, foydalanuvchini
+// loginʼdan keyin boshqa saytga yuborishi mumkin edi (open redirect).
+const rawNext = param('next') || '';
+const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/my-courses.html';
 
 const form = document.getElementById('authForm');
 const errorEl = document.getElementById('formError');
 const submitBtn = document.getElementById('submitBtn');
 
-// Allaqachon kirgan bo'lsa — bu sahifa kerak emas
 if (Auth.isLoggedIn()) location.replace(next);
 
 function setMode(newMode) {
   mode = newMode;
   const isRegister = mode === 'register';
-  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.mode === mode));
+  document.querySelectorAll('.tab').forEach((t) => {
+    t.classList.toggle('active', t.dataset.mode === mode);
+    t.setAttribute('aria-selected', String(t.dataset.mode === mode));
+  });
   document.getElementById('nameField').classList.toggle('hidden', !isRegister);
+  document.getElementById('termsField').classList.toggle('hidden', !isRegister);
+  document.getElementById('forgotHint').classList.toggle('hidden', isRegister);
   document.getElementById('authTitle').textContent = isRegister ? 'Akkaunt yarating' : 'Xush kelibsiz!';
   document.getElementById('authSubtitle').textContent = isRegister
-    ? "Ro'yxatdan o'ting va kurslarni sotib oling"
+    ? "Roʻyxatdan oʻting va kurslarni sotib oling"
     : 'Kurslaringizni davom ettirish uchun tizimga kiring';
-  submitBtn.textContent = isRegister ? "Ro'yxatdan o'tish" : 'Kirish';
+  submitBtn.textContent = isRegister ? "Roʻyxatdan oʻtish" : 'Kirish';
   document.getElementById('password').autocomplete = isRegister ? 'new-password' : 'current-password';
   errorEl.textContent = '';
 }
@@ -33,23 +42,24 @@ document.querySelectorAll('.tab').forEach((tab) => {
   tab.addEventListener('click', () => setMode(tab.dataset.mode));
 });
 
-// Frontend tekshiruvi — foydalanuvchiga tezkor javob berish uchun.
-// (Server ham baribir tekshiradi, chunki frontendni chetlab o'tish mumkin.)
+// Frontend tekshiruvi — tezkor javob uchun. Server ham baribir tekshiradi.
 function validate(data) {
-  if (mode === 'register' && data.name.length < 2) return "Ismingizni kiriting";
-  if (!/^\S+@\S+\.\S+$/.test(data.email)) return "Email manzil noto'g'ri";
-  if (data.password.length < 6) return "Parol kamida 6 ta belgidan iborat bo'lsin";
+  if (mode === 'register' && data.name.length < 2) return 'Ismingizni kiriting';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return "Email manzil notoʻgʻri";
+  if (data.password.length < 6) return "Parol kamida 6 ta belgidan iborat boʻlsin";
+  if (mode === 'register' && !data.acceptTerms) return 'Oferta va maxfiylik siyosatiga rozilik bering';
   return null;
 }
 
 form.addEventListener('submit', async (e) => {
-  e.preventDefault(); // forma sahifani qayta yuklamasin — o'zimiz fetch orqali yuboramiz
+  e.preventDefault();
 
   const data = {
-    // form.elements.name — chunki form.name formaning o'z "name" atributini qaytaradi
+    // form.elements.name — chunki form.name formaning oʻz "name" atributini qaytaradi
     name: form.elements.name.value.trim(),
     email: form.elements.email.value.trim(),
     password: form.elements.password.value,
+    acceptTerms: document.getElementById('acceptTerms').checked,
   };
 
   const problem = validate(data);
@@ -59,8 +69,9 @@ form.addEventListener('submit', async (e) => {
   errorEl.textContent = '';
   try {
     const url = mode === 'register' ? '/api/auth/register' : '/api/auth/login';
-    const { token, user } = await API.post(url, data);
-    Auth.save(token, user); // tokenni brauzerda saqlaymiz
+    // Server sessiya cookieʼsini oʻzi oʻrnatadi; biz faqat ism va rolni eslab qolamiz
+    const { user } = await API.post(url, data);
+    Auth.save(user);
     location.href = next;
   } catch (err) {
     errorEl.textContent = err.message;
